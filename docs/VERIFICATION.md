@@ -142,8 +142,21 @@ Screenshots and comparisons are in [`docs/screenshots/`](screenshots/), includin
 | Source encoding scan across `web/src`, `web/index.html`, `mobile/src`, `backend/apps` and `docs` | `files scanned: 355`; `replacement chars in source: 0`. |
 | Certification wording | README states privacy-by-design principles and explicitly does not claim HIPAA or ABDM certification. |
 
+## Live deployment
+
+| Check | Observed result |
+| --- | --- |
+| GitHub source | Created `Vicky2-code/mediconnect-cross-hospital` and pushed commit `711a9c4` to `main`. No `.env`, SQLite database or build output was committed. |
+| Web deployment | `vercel deploy --prod --yes --project mediconnect-web --create-if-missing` returned `readyState: READY`; production URL `https://mediconnect-web-chi.vercel.app`. SSO deployment protection was disabled and a plain `GET /` returned `200`. |
+| Public API | Cloudflare quick tunnel at `https://minnesota-control-usage-tricks.trycloudflare.com`; `GET /api/v1/health/` returned `200` with `database: up`. A request with the live Vercel `Origin` returned `Access-Control-Allow-Origin: https://mediconnect-web-chi.vercel.app`. |
+| Web → API integration | Browser network log from the live Vercel site shows `200` calls to the tunnel for `/health/`, `/hospitals/`, `/departments/`, `/doctors/`, `/auth/login/`, `/patients/me/record/` and `/patients/me/timeline/`. Browser console errors: `0`. |
+| Live data | Public directory returned `count: 12` doctors. Patient login with the demo account succeeded. The Records page showed `Consultations 6`, `Prescriptions 6`, `Lab reports 4` and `Appointments 11`. |
+| Auto-seed on deploy | `backend/Dockerfile` now runs `migrate --noinput && seed_demo` before Gunicorn; `seed_demo` returns early when data exists, so deploys do not duplicate rows. |
+
+The quick tunnel is temporary and tied to this session. `render.yaml` is the permanent blueprint for managed PostgreSQL plus the API; the Render deployment itself still requires one account authorization in the browser.
+
 ## Known environment limitations
 
 - Docker daemon unavailable locally, so PostgreSQL container startup and image builds were not executed. `docker compose config` validated the compose file; the API was verified against the documented SQLite fallback.
 - GNU Make is not installed locally, so `Makefile` targets were inspected rather than executed. The equivalent PowerShell scripts parse cleanly.
-- No git commit was created. All work remains uncommitted in the workspace.
+- The work is committed and pushed to `https://github.com/Vicky2-code/mediconnect-cross-hospital`; the Render blueprint is ready but not deployed because no Render account authorization was completed.

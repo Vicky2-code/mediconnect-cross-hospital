@@ -190,11 +190,17 @@ then `seed_demo`; the seed command is idempotent, so every deploy restores the f
 without duplicating rows. The web client is deployed on Vercel with
 `VITE_API_URL=https://mediconnect-api.onrender.com/api/v1` and the SPA rewrite in `web/vercel.json`.
 
-Live endpoints:
+Current live demo:
 
+- Source: `https://github.com/Vicky2-code/mediconnect-cross-hospital`
 - Web: `https://mediconnect-web-chi.vercel.app`
-- API: `https://mediconnect-api.onrender.com/api/v1/`
-- API docs: `https://mediconnect-api.onrender.com/api/docs/`
+- API: `https://minnesota-control-usage-tricks.trycloudflare.com/api/v1/`
+- API docs: `https://minnesota-control-usage-tricks.trycloudflare.com/api/docs/`
+
+The API is currently exposed through a Cloudflare quick tunnel to the running API process and
+serves the full seeded SQLite dataset. A quick tunnel is temporary and is intended for this demo
+session only. `render.yaml` remains the permanent deployment blueprint for Render; it provisions
+managed PostgreSQL and runs migrations plus the idempotent `seed_demo` command on every deploy.
 
 ---
 
