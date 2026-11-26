@@ -1,0 +1,34 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+*.sqlite3
+db.sqlite3
+staticfiles/
+media/
+
+# Environment secrets — examples stay tracked
+.env
+.env.*
+!.env.example
+
+# Node / Vite / Expo
+node_modules/
+dist/
+build/
+.expo/
+.expo-shared/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

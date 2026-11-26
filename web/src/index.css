@@ -1,0 +1,150 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply bg-white font-sans text-[15px] leading-relaxed text-grey;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply text-navy;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: #005eb8;
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #005eb8;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-[72px];
+  }
+
+  .eyebrow {
+    @apply text-[10px] font-bold uppercase leading-none tracking-[0.18em];
+  }
+
+  .display {
+    @apply font-extrabold leading-[0.95] tracking-[-0.055em];
+  }
+
+  .h2 {
+    @apply font-extrabold leading-[1.02] tracking-[-0.045em] text-[clamp(2.05rem,4.1vw,3.8rem)];
+  }
+
+  .h3 {
+    @apply text-[clamp(1.35rem,2vw,2rem)] font-bold leading-[1.12] tracking-[-0.03em];
+  }
+
+  .body {
+    @apply text-[15px] leading-[1.7] text-grey;
+  }
+
+  .label {
+    @apply mb-2 block text-[11px] font-bold uppercase leading-none tracking-[0.1em] text-navy;
+  }
+
+  .input {
+    @apply h-11 w-full rounded-[3px] border border-[#C9D6E3] bg-white px-3.5 text-[15px] text-navy transition-colors duration-150 placeholder:text-[#8A97A5] focus:border-blue focus:outline-none focus:ring-2 focus:ring-blue/25 disabled:cursor-not-allowed disabled:bg-blue-tint;
+  }
+
+  .input-error {
+    @apply border-red focus:border-red focus:ring-red/20;
+  }
+
+  .card {
+    @apply rounded-[3px] border border-grey-line bg-white;
+  }
+
+  .rule {
+    @apply border-t border-grey-line;
+  }
+
+  .link-underline {
+    @apply underline decoration-blue/40 decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-blue;
+  }
+
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: #c9d6e3 transparent;
+  }
+
+  .table-wrap {
+    @apply w-full overflow-x-auto;
+  }
+
+  .data-table {
+    @apply w-full min-w-[680px] border-collapse text-left text-[14px];
+  }
+
+  .data-table thead th {
+    @apply border-b border-grey-line px-3 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-grey-light;
+  }
+
+  .data-table tbody td {
+    @apply border-b border-grey-line/70 px-3 py-3.5 align-top text-navy;
+  }
+
+  .data-table tbody tr {
+    @apply transition-colors duration-150 hover:bg-blue-tint;
+  }
+
+  .prose-clinical p {
+    @apply mb-4 max-w-[72ch] leading-[1.75];
+  }
+
+  .prose-clinical h3 {
+    @apply mb-2 mt-8 text-[20px] font-bold tracking-[-0.02em];
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
