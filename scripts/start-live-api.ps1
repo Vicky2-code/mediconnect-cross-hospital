@@ -3,6 +3,17 @@ param([switch]$Watch)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# A logon shortcut and a scheduled watchdog may both try to start us. Keep one watcher only.
+if ($Watch) {
+    $existingWatchers = @(Get-CimInstance Win32_Process | Where-Object {
+        $_.ProcessId -ne $PID -and $_.CommandLine -like '*start-live-api.ps1*Watch*'
+    })
+    if ($existingWatchers.Count -gt 0) {
+        Write-Host 'MediConnect live API watcher is already running.'
+        exit 0
+    }
+}
+
 # Keeps the public demo API available without manual terminal windows.
 # Safe to run repeatedly: it only starts processes that are missing or unhealthy.
 
@@ -97,7 +108,7 @@ Write-Host "MediConnect live API is healthy at $ApiOrigin/api/v1/"
 
 if ($Watch) {
     while ($true) {
-        Start-Sleep -Seconds 300
+        Start-Sleep -Seconds 60
         try {
             Ensure-LiveApi
         } catch {

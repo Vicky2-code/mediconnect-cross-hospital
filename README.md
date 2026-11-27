@@ -201,11 +201,14 @@ Current live demo:
 The API is served from this machine through a fixed-address LocalTunnel and the seeded SQLite
 dataset. The tunnel URL no longer changes on restart. On Windows, run
 `powershell -ExecutionPolicy Bypass -File scripts\install-live-api-autostart.ps1` once to install a
-per-user Startup shortcut. It starts the API and tunnel at logon and checks their health every five
-minutes, so the demo comes back automatically after a reboot or a failed process. Removing the
-`MediConnect Live API.lnk` shortcut from the Startup folder disables this behaviour.
-`render.yaml` remains the permanent deployment blueprint for managed PostgreSQL; it runs migrations
-plus the idempotent `seed_demo` command on every deploy.
+per-user Startup shortcut. It starts the API and tunnel at logon; the watcher checks health every 60
+seconds, and a `MediConnect Live API Watchdog` scheduled task also checks at logon and every five
+minutes, so the demo comes back automatically after a reboot or a failed process. Windows sleep and
+hibernate timeouts are set to `0` for both AC and DC power so the demo stays available across
+multi-day sessions while this machine remains powered and online. Removing the
+`MediConnect Live API.lnk` shortcut from the Startup folder and unregistering the scheduled task
+disables this behaviour. `render.yaml` remains the permanent deployment blueprint for managed
+PostgreSQL; it runs migrations plus the idempotent `seed_demo` command on every deploy.
 
 ---
 
