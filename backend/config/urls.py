@@ -4,7 +4,11 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
 
+from apps.accounts.views import HealthView
+
 urlpatterns = [
+    # LocalTunnel probes this path; keep the API URL under /api/v1/ for clients.
+    path("health/", HealthView.as_view(), name="tunnel-health"),
     path("admin/", admin.site.urls),
     path("api/v1/", include("apps.accounts.urls")),
     path("api/v1/", include("apps.hospitals.urls")),

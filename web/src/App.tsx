@@ -90,6 +90,15 @@ export function App() {
           <Route index element={<WorkspaceIndex />} />
 
           <Route
+            path="overview"
+            element={
+              <RequireRole roles={["patient"]}>
+                <PatientOverview />
+              </RequireRole>
+            }
+          />
+
+          <Route
             path="records"
             element={
               <RequireRole roles={["patient"]}>

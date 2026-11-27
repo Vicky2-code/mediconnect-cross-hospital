@@ -50,7 +50,7 @@ function navFor(role: Role): NavGroup[] {
         {
           label: "Your health",
           items: [
-            { label: "Overview", to: "/app", icon: LayoutDashboard, end: true },
+            { label: "Overview", to: "/app/overview", icon: LayoutDashboard, end: true },
             { label: "Records", to: "/app/records", icon: FolderHeart },
             { label: "Appointments", to: "/app/appointments", icon: CalendarDays },
             { label: "Consent", to: "/app/consents", icon: ShieldCheck },

@@ -3,6 +3,11 @@ import axios, { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } fro
 import type { ApiErrorShape } from "./errors";
 
 const BASE_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "") || "http://localhost:8000/api/v1";
+// LocalTunnel protects its host with a reminder page. Send its bypass header only
+// for tunnel deployments so normal API hosts keep the default header set.
+const TUNNEL_HEADERS: Record<string, string> = BASE_URL.includes(".loca.lt")
+  ? { "bypass-tunnel-reminder": "true" }
+  : {};
 
 export const SESSION_KEY = "mediconnect.session";
 export const SESSION_EVENT = "mediconnect:session";
@@ -52,7 +57,7 @@ export function clearSession() {
 export const api = axios.create({
   baseURL: BASE_URL,
   timeout: 20000,
-  headers: { Accept: "application/json" },
+  headers: { Accept: "application/json", ...TUNNEL_HEADERS },
 });
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -71,7 +76,7 @@ async function refreshAccessToken(): Promise<string> {
   const response = await axios.post<{ access: string; refresh?: string }>(
     `${BASE_URL}/auth/refresh/`,
     { refresh: session.refresh },
-    { timeout: 15000 },
+    { timeout: 15000, headers: TUNNEL_HEADERS },
   );
   const next: StoredSession = {
     access: response.data.access,
@@ -144,7 +149,10 @@ export async function downloadFile(path: string, filename: string) {
   const url = path.startsWith("http") ? path : `${BASE_URL}${path.replace(/^\/api\/v1/, "")}`;
   const response = await axios.get<Blob>(url, {
     responseType: "blob",
-    headers: session?.access ? { Authorization: `Bearer ${session.access}` } : {},
+    headers: {
+      ...TUNNEL_HEADERS,
+      ...(session?.access ? { Authorization: `Bearer ${session.access}` } : {}),
+    },
   });
   const href = window.URL.createObjectURL(response.data);
   const anchor = document.createElement("a");

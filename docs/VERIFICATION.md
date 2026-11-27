@@ -103,7 +103,7 @@ Script totals: `9 checks recorded` for the web smoke and `22 checks recorded` fo
 | --- | --- |
 | `& .\.venv\Scripts\python.exe -m pytest` (from `backend/`) | `...................... [100%]` — `22 passed, 22 warnings in 6.08s`. The only warning is the WhiteNoise `staticfiles/` directory notice in the test environment. |
 | Production-like `& .\.venv\Scripts\python.exe manage.py check --deploy` with `DEBUG=False`, `SECURE_SSL_REDIRECT=True`, a strong `SECRET_KEY` and explicit `ALLOWED_HOSTS` | `System check identified no issues (0 silenced).` |
-| `& .\.venv\Scripts\python.exe manage.py spectacular --file ..\docs\mediconnect-schema.yaml` | No warnings. Generated schema has `74 paths`, `97 operations`, title `MediConnect API`. |
+| `& .\.venv\Scripts\python.exe manage.py spectacular --file ..\docs\mediconnect-schema.yaml` | No warnings. Generated schema has `75 paths`, `98 operations`, title `MediConnect API`. The extra path is the tunnel health probe alias at `/health/`. |
 | `curl.exe http://localhost:8000/api/v1/health/` | `200` with `{"status":"ok","database":"up","service":"mediconnect-api",...}`. |
 | `curl.exe http://localhost:8000/api/docs/`, `/api/redoc/`, `/api/schema/` | `200`, `200`, `200`. |
 | Valid login with `--data-binary @login-valid.json` | `200 login: 200 access=True user=ananya.raman@mediconnect.in`. |
@@ -146,14 +146,17 @@ Screenshots and comparisons are in [`docs/screenshots/`](screenshots/), includin
 
 | Check | Observed result |
 | --- | --- |
-| GitHub source | Created `Vicky2-code/mediconnect-cross-hospital` and pushed commit `711a9c4` to `main`. No `.env`, SQLite database or build output was committed. |
-| Web deployment | `vercel deploy --prod --yes --project mediconnect-web --create-if-missing` returned `readyState: READY`; production URL `https://mediconnect-web-chi.vercel.app`. SSO deployment protection was disabled and a plain `GET /` returned `200`. |
-| Public API | Cloudflare quick tunnel at `https://minnesota-control-usage-tricks.trycloudflare.com`; `GET /api/v1/health/` returned `200` with `database: up`. A request with the live Vercel `Origin` returned `Access-Control-Allow-Origin: https://mediconnect-web-chi.vercel.app`. |
-| Web → API integration | Browser network log from the live Vercel site shows `200` calls to the tunnel for `/health/`, `/hospitals/`, `/departments/`, `/doctors/`, `/auth/login/`, `/patients/me/record/` and `/patients/me/timeline/`. Browser console errors: `0`. |
-| Live data | Public directory returned `count: 12` doctors. Patient login with the demo account succeeded. The Records page showed `Consultations 6`, `Prescriptions 6`, `Lab reports 4` and `Appointments 11`. |
-| Auto-seed on deploy | `backend/Dockerfile` now runs `migrate --noinput && seed_demo` before Gunicorn; `seed_demo` returns early when data exists, so deploys do not duplicate rows. |
+| GitHub source | Created `Vicky2-code/mediconnect-cross-hospital` and pushed commit `711a9c4` to `main`; the live-data fixes are committed on top. No `.env`, SQLite database or build output was committed. |
+| Web deployment | `vercel --prod --yes` returned `readyState: READY` with deployment protection disabled; production URL `https://mediconnect-web-chi.vercel.app`. The final build's JS bundle contains the fixed API origin and patient overview route. |
+| Public API | Fixed LocalTunnel at `https://mediconnect-api.loca.lt`; `GET /api/v1/health/` returned `200` with `database: up`. A preflight request from the live Vercel origin returned `Access-Control-Allow-Origin: https://mediconnect-web-chi.vercel.app` and allowed the `bypass-tunnel-reminder` header. |
+| Web → API integration | Live browser network log showed `200` calls for `/health/`, `/hospitals/`, `/departments/`, `/doctors/`, `/auth/login/`, `/auth/me/`, `/admin/analytics/`, `/admin/hospitals/`, `/patients/me/`, `/appointments/`, `/consents/`, `/audit-logs/`, `/patients/{id}/record/` and `/patients/{id}/timeline/`. Browser console errors: `0`. |
+| Live public data | The live home page rendered `3 hospitals`, `12 specialists`, `3 cities`, the three hospital rows and doctor cards; the earlier “hospital network could not be loaded” error is gone. |
+| Live patient overview | The blank overview was traced to a missing route and a patient home path that pointed back at the index. Added `/app/overview` and corrected `ROLE_HOME.patient`. The live page now renders `Good morning, Ananya`, the next confirmed appointment, `6 consultations`, `2 hospitals visited`, `6 active prescriptions`, `4 lab reports`, the cross-hospital timeline and recent access entries. |
+| Live network overview | Super-admin login redirected to `/app/network`; analytics showed `3 hospitals`, `40 patients`, `12 doctors`, `6 nurses`, `1 visit today`, and all three hospitals in the network directory. No load-error text was present. |
+| Always-on local API | `scripts/start-live-api.ps1` checks local API and tunnel health and restarts failed processes. `scripts/install-live-api-autostart.ps1` installed a per-user Startup shortcut that starts the watcher at logon and self-heals every five minutes; no elevation or scheduled-task permission is required. |
+| Auto-seed on deploy | `backend/Dockerfile` runs `migrate --noinput && seed_demo` before Gunicorn; `seed_demo` returns early when data exists, so deploys do not duplicate rows. |
 
-The quick tunnel is temporary and tied to this session. `render.yaml` is the permanent blueprint for managed PostgreSQL plus the API; the Render deployment itself still requires one account authorization in the browser.
+`render.yaml` remains the permanent blueprint for managed PostgreSQL plus the API; the Render deployment itself still requires one account authorization in the browser. Until then, the fixed LocalTunnel plus the Startup watcher keeps the seeded SQLite dataset reachable at a stable URL.
 
 ## Known environment limitations
 

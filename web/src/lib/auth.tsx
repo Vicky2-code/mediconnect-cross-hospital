@@ -25,7 +25,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const ROLE_HOME: Record<Role, string> = {
-  patient: "/app",
+  patient: "/app/overview",
   doctor: "/app/doctor",
   nurse: "/app/nurse",
   hospital_admin: "/app/admin",

@@ -6,6 +6,18 @@ info:
     access, role-scoped permissions and a complete audit trail. Designed with privacy-by-design
     principles.
 paths:
+  /health/:
+    get:
+      operationId: health_retrieve
+      tags:
+      - network
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+        '503':
+          description: No response body
   /api/v1/auth/register/:
     post:
       operationId: v1_auth_register_create
